@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>npp — 센서 이상탐지 실험</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; color: #222; }
+    svg { border: 1px solid #ddd; background: #fafafa; }
+    .stats span { margin-right: 1.5rem; }
+    form input { width: 4rem; }
+  </style>
+</head>
+<body>
+  <h1>센서 이상탐지 실험 대시보드</h1>
+  <p>가상 진동 센서(5분 간격, 하루치) · 탐지기 v1: 이동평균 ± k·표준편차</p>
+
+  <form method="get">
+    <label>window <input type="number" name="window" value="{{ window }}" min="2" max="96"></label>
+    <label>k <input type="number" name="k" value="{{ k }}" step="0.1" min="0.5" max="6"></label>
+    <button type="submit">재탐지</button>
+  </form>
+
+  <p class="stats">
+    <span>탐지 <b>{{ detected }}</b>건</span>
+    <span>주입 이상 <b>{{ injected_total }}</b>건</span>
+    <span>적중 <b>{{ hits }}</b>건</span>
+  </p>
+
+  <svg width="{{ W }}" height="{{ H }}" viewBox="0 0 {{ W }} {{ H }}">
+    <polyline points="{{ polyline }}" fill="none" stroke="#4472c4" stroke-width="1.2"/>
+    {% for a in anomalies %}
+    <circle cx="{{ a.x }}" cy="{{ a.y }}" r="4"
+            fill="{{ '#d33' if a.injected else '#f5a623' }}">
+      <title>t={{ a.t }} value={{ a.value }} {{ '주입 이상' if a.injected else '오탐 의심' }}</title>
+    </circle>
+    {% endfor %}
+  </svg>
+  <p><small>빨강: 주입 이상 적중 · 주황: 주입 라벨 없는 탐지(오탐 후보)</small></p>
+</body>
+</html>

@@ -12,10 +12,17 @@
 </head>
 <body>
   <h1>센서 이상탐지 실험 대시보드</h1>
-  <p>가상 진동 센서(5분 간격, 하루치) · 탐지기 v1: 이동평균 ± k·표준편차</p>
+  <p>가상 진동 센서(5분 간격, 하루치) · v1: 이동평균 임계 · v2: EWMA 잔차</p>
 
   <form method="get">
+    <label>탐지기
+      <select name="method">
+        <option value="ma" {{ 'selected' if method == 'ma' else '' }}>v1 이동평균</option>
+        <option value="ewma" {{ 'selected' if method == 'ewma' else '' }}>v2 EWMA</option>
+      </select>
+    </label>
     <label>window <input type="number" name="window" value="{{ window }}" min="2" max="96"></label>
+    <label>alpha <input type="number" name="alpha" value="{{ alpha }}" step="0.05" min="0.05" max="0.9"></label>
     <label>k <input type="number" name="k" value="{{ k }}" step="0.1" min="0.5" max="6"></label>
     <button type="submit">재탐지</button>
   </form>

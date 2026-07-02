@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from data import generate_series
-from detector import moving_average_detect
+from detector import ewma_detect, moving_average_detect
 
 app = FastAPI(title="npp — 센서 이상탐지 실험")
 templates = Jinja2Templates(directory="templates")
@@ -33,9 +33,18 @@ def to_svg_coords(points: list[dict]) -> list[tuple[float, float]]:
 
 
 @app.get("/", response_class=HTMLResponse)
-def dashboard(request: Request, window: int = 12, k: float = 3.0):
+def dashboard(
+    request: Request,
+    method: str = "ma",
+    window: int = 12,
+    k: float = 3.0,
+    alpha: float = 0.3,
+):
     points = generate_series()
-    flags = moving_average_detect(points, window=window, k=k)
+    if method == "ewma":
+        flags = ewma_detect(points, alpha=alpha, k=k)
+    else:
+        flags = moving_average_detect(points, window=window, k=k)
     coords = to_svg_coords(points)
 
     anomalies = [
@@ -58,8 +67,10 @@ def dashboard(request: Request, window: int = 12, k: float = 3.0):
         {
             "polyline": " ".join(f"{x},{y}" for x, y in coords),
             "anomalies": anomalies,
+            "method": method,
             "window": window,
             "k": k,
+            "alpha": alpha,
             "detected": len(anomalies),
             "injected_total": injected_total,
             "hits": hits,
